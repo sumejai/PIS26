@@ -30,10 +30,6 @@
         {
             this.pnlMeni = new System.Windows.Forms.Panel();
             this.btnOdjava = new System.Windows.Forms.Button();
-            this.btnGosti = new System.Windows.Forms.Button();
-            this.btnSobe = new System.Windows.Forms.Button();
-            this.btnRezervacije = new System.Windows.Forms.Button();
-            this.btnPocetna = new System.Windows.Forms.Button();
             this.lblLogo = new System.Windows.Forms.Label();
             this.pnlGore = new System.Windows.Forms.Panel();
             this.lblKorisnik = new System.Windows.Forms.Label();
@@ -50,10 +46,6 @@
             // 
             this.pnlMeni.BackColor = System.Drawing.Color.MidnightBlue;
             this.pnlMeni.Controls.Add(this.btnOdjava);
-            this.pnlMeni.Controls.Add(this.btnGosti);
-            this.pnlMeni.Controls.Add(this.btnSobe);
-            this.pnlMeni.Controls.Add(this.btnRezervacije);
-            this.pnlMeni.Controls.Add(this.btnPocetna);
             this.pnlMeni.Controls.Add(this.lblLogo);
             this.pnlMeni.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlMeni.Location = new System.Drawing.Point(0, 0);
@@ -73,65 +65,6 @@
             this.btnOdjava.Text = "Odjava";
             this.btnOdjava.UseVisualStyleBackColor = true;
             this.btnOdjava.Click += new System.EventHandler(this.btnOdjava_Click);
-            // 
-            // btnGosti
-            // 
-            this.btnGosti.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnGosti.ForeColor = System.Drawing.Color.White;
-            this.btnGosti.Location = new System.Drawing.Point(0, 250);
-            this.btnGosti.Name = "btnGosti";
-            this.btnGosti.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
-            this.btnGosti.Size = new System.Drawing.Size(220, 50);
-            this.btnGosti.TabIndex = 4;
-            this.btnGosti.Text = "Gosti";
-            this.btnGosti.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnGosti.UseVisualStyleBackColor = true;
-            this.btnGosti.Click += new System.EventHandler(this.btnGosti_Click);
-            // 
-            // btnSobe
-            // 
-            this.btnSobe.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSobe.ForeColor = System.Drawing.Color.White;
-            this.btnSobe.Location = new System.Drawing.Point(0, 200);
-            this.btnSobe.Name = "btnSobe";
-            this.btnSobe.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
-            this.btnSobe.Size = new System.Drawing.Size(220, 50);
-            this.btnSobe.TabIndex = 3;
-            this.btnSobe.Text = "Sobe";
-            this.btnSobe.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnSobe.UseVisualStyleBackColor = true;
-            this.btnSobe.Click += new System.EventHandler(this.btnSobe_Click);
-            // 
-            // btnRezervacije
-            // 
-            this.btnRezervacije.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRezervacije.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRezervacije.ForeColor = System.Drawing.Color.White;
-            this.btnRezervacije.Location = new System.Drawing.Point(0, 150);
-            this.btnRezervacije.Name = "btnRezervacije";
-            this.btnRezervacije.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
-            this.btnRezervacije.Size = new System.Drawing.Size(220, 50);
-            this.btnRezervacije.TabIndex = 2;
-            this.btnRezervacije.Text = "Rezervacije";
-            this.btnRezervacije.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnRezervacije.UseVisualStyleBackColor = true;
-            this.btnRezervacije.Click += new System.EventHandler(this.btnRezervacije_Click);
-            // 
-            // btnPocetna
-            // 
-            this.btnPocetna.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SteelBlue;
-            this.btnPocetna.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPocetna.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPocetna.ForeColor = System.Drawing.Color.White;
-            this.btnPocetna.Location = new System.Drawing.Point(0, 100);
-            this.btnPocetna.Name = "btnPocetna";
-            this.btnPocetna.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
-            this.btnPocetna.Size = new System.Drawing.Size(220, 50);
-            this.btnPocetna.TabIndex = 1;
-            this.btnPocetna.Text = "Početna";
-            this.btnPocetna.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnPocetna.UseVisualStyleBackColor = true;
-            this.btnPocetna.Click += new System.EventHandler(this.btnPocetna_Click);
             // 
             // lblLogo
             // 
@@ -167,7 +100,7 @@
             this.lblKorisnik.TabIndex = 1;
             this.lblKorisnik.Text = "Prijavljeni korisnik";
             this.lblKorisnik.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.lblKorisnik.Click += new System.EventHandler(this.lblKorisnik_Click);
+            this.lblKorisnik.Click += new System.EventHandler(this.lblKorisnik_Click_1);
             // 
             // lblNaslovStrane
             // 
@@ -180,7 +113,6 @@
             this.lblNaslovStrane.TabIndex = 0;
             this.lblNaslovStrane.Text = "Početna";
             this.lblNaslovStrane.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            this.lblNaslovStrane.Click += new System.EventHandler(this.lblNaslovStrane_Click);
             // 
             // pnlSadrzaj
             // 
@@ -228,6 +160,7 @@
             this.Name = "FrmMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Hotelski smeštaj";
+            this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FrmMain_FormClosed);
             this.Load += new System.EventHandler(this.FrmMain_Load);
             this.pnlMeni.ResumeLayout(false);
             this.pnlGore.ResumeLayout(false);
@@ -243,11 +176,7 @@
         private System.Windows.Forms.Panel pnlMeni;
         private System.Windows.Forms.Label lblLogo;
         private System.Windows.Forms.Panel pnlGore;
-        private System.Windows.Forms.Button btnPocetna;
         private System.Windows.Forms.Button btnOdjava;
-        private System.Windows.Forms.Button btnGosti;
-        private System.Windows.Forms.Button btnSobe;
-        private System.Windows.Forms.Button btnRezervacije;
         private System.Windows.Forms.Label lblKorisnik;
         private System.Windows.Forms.Label lblNaslovStrane;
         private System.Windows.Forms.Panel pnlSadrzaj;
