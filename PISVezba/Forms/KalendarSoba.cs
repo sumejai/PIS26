@@ -7,7 +7,6 @@ using System.Windows.Forms;
 
 namespace PISVezba.Forms
 {
-    // Podaci o jednoj sobi (red u kalendaru)
     public class StavkaSobe
     {
         public int Id;
@@ -15,7 +14,6 @@ namespace PISVezba.Forms
         public string Tip;
     }
 
-    // Podaci o jednoj rezervaciji (traka u kalendaru)
     public class StavkaRezervacije
     {
         public int Id;
@@ -27,8 +25,22 @@ namespace PISVezba.Forms
         public decimal Ukupno;
     }
 
-    // Kalendar zauzetosti: sobe su redovi, dani u mesecu su kolone,
-    // a rezervacije su obojene trake prema statusu.
+    public class TerminZaRezervacijuEventArgs : EventArgs
+    {
+        public int SobaId { get; }
+        public string BrojSobe { get; }
+        public DateTime Od { get; }
+        public DateTime Do { get; }
+
+        public TerminZaRezervacijuEventArgs(int sobaId, string brojSobe, DateTime od, DateTime @do)
+        {
+            SobaId = sobaId;
+            BrojSobe = brojSobe;
+            Od = od;
+            Do = @do;
+        }
+    }
+
     public class KalendarSoba : Control
     {
         private static readonly string[] Meseci =
@@ -50,14 +62,21 @@ namespace PISVezba.Forms
         private DateTime _pocetak;
         private int _dana;
         private int _izabranId = 0;
-        private int _pomeraj = 0;            // vertikalno pomeranje (točkić miša)
+        private int _pomeraj = 0;
+
         private readonly List<KeyValuePair<Rectangle, StavkaRezervacije>> _trake =
             new List<KeyValuePair<Rectangle, StavkaRezervacije>>();
         private readonly ToolTip _tip = new ToolTip();
         private StavkaRezervacije _poslednjaTraka = null;
 
-        // Javlja formi koja je rezervacija kliknuta (null = klik na prazno mesto)
+        // Stanje za prevlačenje (drag-select)
+        private bool _prevlacenje = false;
+        private int _dragRed = -1;
+        private int _dragDanOd = -1;
+        private int _dragDanDo = -1;
+
         public event EventHandler<StavkaRezervacije> RezervacijaIzabrana;
+        public event EventHandler<TerminZaRezervacijuEventArgs> TerminIzabran;
 
         public KalendarSoba()
         {
@@ -71,7 +90,6 @@ namespace PISVezba.Forms
             _dana = DateTime.DaysInMonth(_pocetak.Year, _pocetak.Month);
         }
 
-        // Postavlja podatke i mesec koji se prikazuje
         public void Postavi(List<StavkaSobe> sobe, List<StavkaRezervacije> rezervacije, DateTime mesec)
         {
             _sobe = sobe ?? new List<StavkaSobe>();
@@ -84,10 +102,20 @@ namespace PISVezba.Forms
                 _redSobe[_sobe[i].Id] = i;
 
             _pomeraj = 0;
+            PonistiPrevlacenje();
+
             if (!_rez.Any(r => r.Id == _izabranId))
                 _izabranId = 0;
 
             Invalidate();
+        }
+
+        private void PonistiPrevlacenje()
+        {
+            _prevlacenje = false;
+            _dragRed = -1;
+            _dragDanOd = -1;
+            _dragDanDo = -1;
         }
 
         // ---------- Boje po statusu ----------
@@ -141,6 +169,43 @@ namespace PISVezba.Forms
             return Normalizuj(status) == "otkazana";
         }
 
+        // ---------- Mapiranje koordinata ----------
+
+        private bool PokusajNadjiCeliju(Point tacka, out int redIndex, out int danIndex)
+        {
+            redIndex = -1;
+            danIndex = -1;
+
+            int levo = SirinaBroj + SirinaTip;
+            int zaglavlje = VisinaMesec + VisinaDani;
+            int telo = Math.Max(0, Height - zaglavlje - VisinaLegende);
+            if (_dana <= 0 || Width <= levo) return false;
+
+            if (tacka.X < levo || tacka.X >= Width) return false;
+            if (tacka.Y < zaglavlje || tacka.Y >= zaglavlje + telo) return false;
+
+            redIndex = (tacka.Y - zaglavlje + _pomeraj) / VisinaReda;
+            if (redIndex < 0 || redIndex >= _sobe.Count) return false;
+
+            float dw = (Width - levo) / (float)_dana;
+            danIndex = (int)((tacka.X - levo) / dw);
+            if (danIndex < 0 || danIndex >= _dana) return false;
+
+            return true;
+        }
+
+        private bool JeDanZauzet(int sobaId, int danIndex)
+        {
+            DateTime danOd = _pocetak.AddDays(danIndex);
+            DateTime danDo = danOd.AddDays(1);
+
+            return _rez.Any(r =>
+                !JeOtkazana(r.Status) &&
+                r.SobaId == sobaId &&
+                r.Od.Date < danDo &&
+                r.Do.Date > danOd);
+        }
+
         // ---------- Crtanje ----------
 
         protected override void OnPaint(PaintEventArgs e)
@@ -154,6 +219,8 @@ namespace PISVezba.Forms
             int levo = SirinaBroj + SirinaTip;
             int zaglavlje = VisinaMesec + VisinaDani;
             int telo = Math.Max(0, Height - zaglavlje - VisinaLegende);
+            if (_dana <= 0) return;
+
             float dw = (Width - levo) / (float)_dana;
             if (dw < 1f) return;
 
@@ -168,10 +235,9 @@ namespace PISVezba.Forms
                 centar.Alignment = StringAlignment.Center;
                 centar.LineAlignment = StringAlignment.Center;
 
-                // ----- Telo kalendara (sa isecanjem da ne pređe preko zaglavlja i legende) -----
                 g.SetClip(new Rectangle(0, zaglavlje, Width, telo));
 
-                // Pozadina kolona: vikend i današnji dan
+                // Vikend i današnji dan
                 for (int d = 0; d < _dana; d++)
                 {
                     DateTime datum = _pocetak.AddDays(d);
@@ -186,7 +252,7 @@ namespace PISVezba.Forms
                         g.FillRectangle(cetka, x, zaglavlje, w, telo);
                 }
 
-                // Linije mreže
+                // Mreža
                 using (Pen linija = new Pen(Color.Gainsboro))
                 {
                     for (int i = 0; i <= _sobe.Count; i++)
@@ -201,7 +267,23 @@ namespace PISVezba.Forms
                     }
                 }
 
-                // Leve kolone: broj i tip sobe
+                // Selektovani opseg pri prevlačenju
+                if (_prevlacenje && _dragRed >= 0 && _dragRed < _sobe.Count)
+                {
+                    int minD = Math.Max(0, Math.Min(_dragDanOd, _dragDanDo));
+                    int maxD = Math.Min(_dana - 1, Math.Max(_dragDanOd, _dragDanDo));
+                    int y = zaglavlje + _dragRed * VisinaReda - _pomeraj;
+                    int x1 = levo + (int)Math.Round(minD * dw);
+                    int x2 = levo + (int)Math.Round((maxD + 1) * dw);
+
+                    Rectangle sel = new Rectangle(x1, y, Math.Max(4, x2 - x1), VisinaReda);
+                    using (SolidBrush ispuna = new SolidBrush(Color.FromArgb(90, 30, 144, 255)))
+                        g.FillRectangle(ispuna, sel);
+                    using (Pen ivica = new Pen(Color.RoyalBlue, 2f))
+                        g.DrawRectangle(ivica, sel);
+                }
+
+                // Leve kolone
                 using (Font podebljan = new Font(Font, FontStyle.Bold))
                 using (SolidBrush siva = new SolidBrush(Color.DimGray))
                 using (SolidBrush alternativa = new SolidBrush(Color.WhiteSmoke))
@@ -226,7 +308,7 @@ namespace PISVezba.Forms
                     g.DrawLine(razdvajanje, levo, zaglavlje, levo, zaglavlje + telo);
                 }
 
-                // Trake rezervacija: prvo otkazane, pa ostale preko njih
+                // Trake rezervacija
                 for (int prolaz = 0; prolaz < 2; prolaz++)
                 {
                     foreach (StavkaRezervacije r in _rez)
@@ -255,7 +337,7 @@ namespace PISVezba.Forms
 
                 g.ResetClip();
 
-                // ----- Zaglavlje -----
+                // Zaglavlje
                 using (SolidBrush plava = new SolidBrush(Color.MidnightBlue))
                     g.FillRectangle(plava, 0, 0, Width, zaglavlje);
 
@@ -296,7 +378,7 @@ namespace PISVezba.Forms
                     g.DrawLine(belaLinija, levo, VisinaMesec, Width, VisinaMesec);
                 }
 
-                // ----- Legenda -----
+                // Legenda
                 int ly = Height - VisinaLegende;
                 using (SolidBrush pozadinaLegende = new SolidBrush(Color.WhiteSmoke))
                     g.FillRectangle(pozadinaLegende, 0, ly, Width, VisinaLegende);
@@ -382,12 +464,65 @@ namespace PISVezba.Forms
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
-            Focus();   // da točkić miša radi bez prethodnog klika
+            Focus();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+
+            StavkaRezervacije r = TrakaNaTacki(e.Location);
+            if (r != null)
+            {
+                PonistiPrevlacenje();
+                _izabranId = r.Id;
+                Invalidate();
+                RezervacijaIzabrana?.Invoke(this, r);
+                return;
+            }
+
+            if (PokusajNadjiCeliju(e.Location, out int red, out int dan))
+            {
+                int sobaId = _sobe[red].Id;
+                if (JeDanZauzet(sobaId, dan)) return;
+
+                _prevlacenje = true;
+                _dragRed = red;
+                _dragDanOd = dan;
+                _dragDanDo = dan;
+                Capture = true;
+                Invalidate();
+            }
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+
+            if (_prevlacenje)
+            {
+                Cursor = Cursors.Cross;
+                if (PokusajNadjiCeliju(e.Location, out int red, out int dan) && red == _dragRed)
+                {
+                    int sobaId = _sobe[_dragRed].Id;
+                    int smer = dan >= _dragDanOd ? 1 : -1;
+                    int kraj = _dragDanOd;
+
+                    for (int d = _dragDanOd; d != dan + smer; d += smer)
+                    {
+                        if (JeDanZauzet(sobaId, d)) break;
+                        kraj = d;
+                    }
+
+                    if (kraj != _dragDanDo)
+                    {
+                        _dragDanDo = kraj;
+                        Invalidate();
+                    }
+                }
+                return;
+            }
 
             StavkaRezervacije r = TrakaNaTacki(e.Location);
             Cursor = r != null ? Cursors.Hand : Cursors.Default;
@@ -399,17 +534,26 @@ namespace PISVezba.Forms
             }
         }
 
-        protected override void OnMouseClick(MouseEventArgs e)
+        protected override void OnMouseUp(MouseEventArgs e)
         {
-            base.OnMouseClick(e);
+            base.OnMouseUp(e);
+            if (!_prevlacenje || e.Button != MouseButtons.Left) return;
 
-            StavkaRezervacije r = TrakaNaTacki(e.Location);
-            _izabranId = r != null ? r.Id : 0;
+            int red = _dragRed;
+            int minD = Math.Min(_dragDanOd, _dragDanDo);
+            int maxD = Math.Max(_dragDanOd, _dragDanDo);
+
+            PonistiPrevlacenje();
+            Capture = false;
             Invalidate();
 
-            EventHandler<StavkaRezervacije> obavestenje = RezervacijaIzabrana;
-            if (obavestenje != null)
-                obavestenje(this, r);
+            if (red >= 0 && red < _sobe.Count && minD >= 0 && maxD < _dana)
+            {
+                StavkaSobe soba = _sobe[red];
+                DateTime odDatum = _pocetak.AddDays(minD);
+                DateTime doDatum = _pocetak.AddDays(maxD + 1);
+                TerminIzabran?.Invoke(this, new TerminZaRezervacijuEventArgs(soba.Id, soba.Broj, odDatum, doDatum));
+            }
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
