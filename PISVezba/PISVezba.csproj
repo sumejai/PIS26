@@ -99,6 +99,18 @@
     <Compile Include="Forms\FrmGosti.Designer.cs">
       <DependentUpon>FrmGosti.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\FrmKalendar.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrmKalendar.Designer.cs">
+      <DependentUpon>FrmKalendar.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrmKorisnici.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrmKorisnici.Designer.cs">
+      <DependentUpon>FrmKorisnici.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\FrmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -129,17 +141,18 @@
     <Compile Include="Forms\FrmSobe.Designer.cs">
       <DependentUpon>FrmSobe.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\KalendarSoba.cs" />
     <Compile Include="Forms\Sesija.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Forms\FrmGosti.resx">
       <DependentUpon>FrmGosti.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrmKalendar.resx">
+      <DependentUpon>FrmKalendar.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\FrmLogin.resx">
       <DependentUpon>FrmLogin.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\FrmMain.resx">
-      <DependentUpon>FrmMain.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\FrmRegister.resx">
       <DependentUpon>FrmRegister.cs</DependentUpon>

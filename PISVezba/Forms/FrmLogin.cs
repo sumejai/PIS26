@@ -1,21 +1,13 @@
-﻿using PISVezba.Forms;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using MySql.Data.MySqlClient; 
+﻿using MySql.Data.MySqlClient;
 using PISVezba.Data;
+using PISVezba.Forms;
+using System;
+using System.Windows.Forms;
 
 namespace PISVezba
 {
     public partial class FrmLogin : Form
     {
-       
         public FrmLogin()
         {
             InitializeComponent();
@@ -24,9 +16,7 @@ namespace PISVezba
 
         private void Form1_Load(object sender, EventArgs e)
         {
-
-
-
+            txtUsername.Focus();
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -42,27 +32,48 @@ namespace PISVezba
             }
 
             const string upit =
-                "SELECT korisnik_id, rola FROM korisnik " +
-                "WHERE korisnicko_ime = @ime AND lozinka = @lozinka";
+                "SELECT korisnik_id, korisnicko_ime, rola " +
+                "FROM korisnik " +
+                "WHERE korisnicko_ime = @ime AND lozinka = @lozinka " +
+                "LIMIT 1";
 
             try
             {
                 using (MySqlConnection conn = Konekcija.GetConnection())
                 using (MySqlCommand cmd = new MySqlCommand(upit, conn))
                 {
-                    cmd.Parameters.AddWithValue("@ime", korisnickoIme);
-                    cmd.Parameters.AddWithValue("@lozinka", lozinka);
+                    cmd.Parameters.Add("@ime", MySqlDbType.VarChar, 50).Value = korisnickoIme;
+                    cmd.Parameters.Add("@lozinka", MySqlDbType.VarChar, 255).Value = lozinka;
 
                     conn.Open();
                     using (MySqlDataReader r = cmd.ExecuteReader())
                     {
                         if (r.Read())
                         {
+                            string rola = r["rola"]?.ToString().Trim().ToLowerInvariant() ?? "";
+
+                            if (rola != "admin" && rola != "osoblje")
+                            {
+                                MessageBox.Show("Korisnički nalog nema dodeljenu važeću rolu.", "Greška",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                return;
+                            }
+
                             Sesija.KorisnikId = Convert.ToInt32(r["korisnik_id"]);
-                            Sesija.KorisnickoIme = korisnickoIme;
-                            Sesija.Rola = r["rola"].ToString();
+                            Sesija.KorisnickoIme = r["korisnicko_ime"].ToString();
+                            Sesija.Rola = rola;
+
+                            txtPassword.Clear();
 
                             FrmMain frmMain = new FrmMain();
+                            frmMain.FormClosed += (s, args) =>
+                            {
+                                Sesija.Ocisti(); // ako imaš metodu za reset sesije
+                                txtUsername.Clear();
+                                this.Show();
+                                txtUsername.Focus();
+                            };
+
                             frmMain.Show();
                             this.Hide();
                         }
@@ -71,15 +82,20 @@ namespace PISVezba
                             MessageBox.Show("Pogrešno korisničko ime ili lozinka.", "Greška",
                                 MessageBoxButtons.OK, MessageBoxIcon.Error);
                             txtPassword.Clear();
-                            txtUsername.Focus();
+                            txtPassword.Focus();
                         }
                     }
                 }
             }
+            catch (MySqlException ex)
+            {
+                MessageBox.Show("Greška MySQL baze: " + ex.Message,
+                    "Greška baze", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show("Greška prilikom povezivanja sa bazom: " + ex.Message,
-                    "Greška baze", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Neočekivana greška prilikom prijave: " + ex.Message,
+                    "Greška", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

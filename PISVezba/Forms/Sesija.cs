@@ -12,5 +12,17 @@ namespace PISVezba
         {
             get { return string.Equals(Rola, "admin", StringComparison.OrdinalIgnoreCase); }
         }
+
+        public static bool JeOsoblje
+        {
+            get { return string.Equals(Rola, "osoblje", StringComparison.OrdinalIgnoreCase); }
+        }
+
+        public static void Ocisti()
+        {
+            KorisnikId = 0;
+            KorisnickoIme = null;
+            Rola = null;
+        }
     }
 }

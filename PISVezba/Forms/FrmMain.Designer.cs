@@ -55,7 +55,11 @@
             // 
             // btnOdjava
             // 
+            this.btnOdjava.BackColor = System.Drawing.Color.MidnightBlue;
+            this.btnOdjava.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnOdjava.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.btnOdjava.FlatAppearance.BorderSize = 0;
+            this.btnOdjava.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SteelBlue;
             this.btnOdjava.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnOdjava.ForeColor = System.Drawing.Color.Goldenrod;
             this.btnOdjava.Location = new System.Drawing.Point(0, 673);
@@ -63,7 +67,7 @@
             this.btnOdjava.Size = new System.Drawing.Size(220, 50);
             this.btnOdjava.TabIndex = 5;
             this.btnOdjava.Text = "Odjava";
-            this.btnOdjava.UseVisualStyleBackColor = true;
+            this.btnOdjava.UseVisualStyleBackColor = false;
             this.btnOdjava.Click += new System.EventHandler(this.btnOdjava_Click);
             // 
             // lblLogo
@@ -92,15 +96,15 @@
             // 
             // lblKorisnik
             // 
-            this.lblKorisnik.Dock = System.Windows.Forms.DockStyle.Right;
+            this.lblKorisnik.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblKorisnik.AutoSize = true;
             this.lblKorisnik.ForeColor = System.Drawing.Color.DimGray;
-            this.lblKorisnik.Location = new System.Drawing.Point(352, 0);
+            this.lblKorisnik.Location = new System.Drawing.Point(450, 18);
             this.lblKorisnik.Name = "lblKorisnik";
-            this.lblKorisnik.Size = new System.Drawing.Size(400, 60);
+            this.lblKorisnik.Size = new System.Drawing.Size(290, 23);
             this.lblKorisnik.TabIndex = 1;
-            this.lblKorisnik.Text = "Prijavljeni korisnik";
+            this.lblKorisnik.Text = "Prijavljeni korisnik: -";
             this.lblKorisnik.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.lblKorisnik.Click += new System.EventHandler(this.lblKorisnik_Click_1);
             // 
             // lblNaslovStrane
             // 

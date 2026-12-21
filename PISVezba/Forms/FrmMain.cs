@@ -9,8 +9,8 @@ namespace PISVezba.Forms
     public partial class FrmMain : Form
     {
         private bool _odjava = false;
+        private List<Control> _pocetneKontrole;
 
-        // Jedna stavka menija: naziv, da li je samo za administratora i šta se otvara
         private class StavkaMenija
         {
             public string Naziv;
@@ -25,28 +25,36 @@ namespace PISVezba.Forms
 
         private void FrmMain_Load(object sender, EventArgs e)
         {
-            lblKorisnik.Text = "Prijavljeni korisnik: " + Sesija.KorisnickoIme + " (" + Sesija.Rola + ")";
+            _pocetneKontrole = pnlSadrzaj.Controls.Cast<Control>().ToList();
+
+            string rolaPrikaz = string.IsNullOrWhiteSpace(Sesija.Rola) ? "nepoznato" : Sesija.Rola;
+            lblKorisnik.Text = "Prijavljeni korisnik: " + Sesija.KorisnickoIme + " (" + rolaPrikaz + ")";
             lblDobrodosli.Text = "Dobrodošli, " + Sesija.KorisnickoIme;
 
             IzgradiMeni();
         }
 
-        // ---------- Meni ----------
-
-        // Meni se pravi iz liste. Nova forma = jedna nova linija u listi.
         private void IzgradiMeni()
         {
+            List<Control> staraDugmad = pnlMeni.Controls
+                .Cast<Control>()
+                .Where(c => c is Button b && b != btnOdjava && b.Name.StartsWith("btnMeni"))
+                .ToList();
+
+            foreach (Control c in staraDugmad)
+            {
+                pnlMeni.Controls.Remove(c);
+                c.Dispose();
+            }
+
             List<StavkaMenija> stavke = new List<StavkaMenija>
             {
-                new StavkaMenija { Naziv = "Početna",     Otvori = PrikaziPocetnu },
-                new StavkaMenija { Naziv = "Rezervacije", Otvori = () => OtvoriFormu(new FrmRezervacije()) },
-                // new StavkaMenija { Naziv = "Prijava i odjava", Otvori = () => OtvoriFormu(new FrmRecepcija()) },
-                // new StavkaMenija { Naziv = "Naplata",          Otvori = () => OtvoriFormu(new FrmNaplata()) },
-                new StavkaMenija { Naziv = "Gosti",       Otvori = () => OtvoriFormu(new FrmGosti()) },
-                new StavkaMenija { Naziv = "Sobe i cene", SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmSobe()) },
-                // new StavkaMenija { Naziv = "Recenzije",         SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmRecenzije()) },
-                // new StavkaMenija { Naziv = "Izveštaji",         SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmIzvestaji()) },
-                // new StavkaMenija { Naziv = "Nalozi zaposlenih", SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmKorisnici()) },
+                new StavkaMenija { Naziv = "Početna",           Otvori = PrikaziPocetnu },
+                new StavkaMenija { Naziv = "Rezervacije",       Otvori = () => OtvoriFormu(new FrmRezervacije()) },
+                new StavkaMenija { Naziv = "Kalendar",          Otvori = () => OtvoriFormu(new FrmKalendar()) },
+                new StavkaMenija { Naziv = "Gosti",             Otvori = () => OtvoriFormu(new FrmGosti()) },
+                new StavkaMenija { Naziv = "Sobe i cene",       SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmSobe()) },
+                new StavkaMenija { Naziv = "Nalozi zaposlenih", SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmKorisnici()) },
             };
 
             int top = 90;
@@ -89,10 +97,12 @@ namespace PISVezba.Forms
             }
 
             if (prvo != null)
+            {
                 Aktiviraj(prvo, prvo.Text);
+                PrikaziPocetnu();
+            }
         }
 
-        // Označi aktivno dugme u meniju i promeni naslov na gornjoj traci
         private void Aktiviraj(Button aktivno, string naslov)
         {
             foreach (Control c in pnlMeni.Controls)
@@ -100,11 +110,12 @@ namespace PISVezba.Forms
                 if (c is Button b && b != btnOdjava)
                     b.BackColor = Color.MidnightBlue;
             }
-            aktivno.BackColor = Color.SteelBlue;
+
+            if (aktivno != null)
+                aktivno.BackColor = Color.SteelBlue;
+
             lblNaslovStrane.Text = naslov;
         }
-
-        // ---------- Radna površina ----------
 
         private void OtvoriFormu(Form forma)
         {
@@ -119,18 +130,26 @@ namespace PISVezba.Forms
         private void OcistiSadrzaj()
         {
             foreach (Form f in pnlSadrzaj.Controls.OfType<Form>().ToList())
+            {
+                pnlSadrzaj.Controls.Remove(f);
                 f.Dispose();
+            }
             pnlSadrzaj.Controls.Clear();
         }
 
         private void PrikaziPocetnu()
         {
             OcistiSadrzaj();
-            pnlSadrzaj.Controls.Add(lblDobrodosli);
-            pnlSadrzaj.Controls.Add(lblUputstvo);
-        }
 
-        // ---------- Odjava i zatvaranje ----------
+            if (_pocetneKontrole != null)
+            {
+                foreach (Control c in _pocetneKontrole)
+                {
+                    if (!pnlSadrzaj.Controls.Contains(c))
+                        pnlSadrzaj.Controls.Add(c);
+                }
+            }
+        }
 
         private void btnOdjava_Click(object sender, EventArgs e)
         {
@@ -142,14 +161,13 @@ namespace PISVezba.Forms
             Form login = Application.OpenForms.Cast<Form>().FirstOrDefault(f => f is FrmLogin);
             if (login == null)
                 login = new FrmLogin();
-            login.Show();
 
+            login.Show();
             this.Close();
         }
 
         private void FrmMain_FormClosed(object sender, FormClosedEventArgs e)
         {
-            // Zatvaranje glavne forme (X) gasi celu aplikaciju, a odjava ne
             if (!_odjava)
                 Application.Exit();
         }

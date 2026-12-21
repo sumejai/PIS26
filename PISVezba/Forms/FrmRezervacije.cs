@@ -103,7 +103,7 @@ namespace PISVezba.Forms
             }
         }
 
-       
+        // ---------- Učitavanje, pretraga i filter ----------
 
         private void UcitajRezervacije()
         {
@@ -218,7 +218,9 @@ namespace PISVezba.Forms
             UcitajRezervacije();
         }
 
-        
+        // ---------- Polja za unos ----------
+
+        // Klik na red u tabeli puni polja podacima izabrane rezervacije
         private void dgvRezervacije_SelectionChanged(object sender, EventArgs e)
         {
             if (_ucitavanje) return;
@@ -285,7 +287,7 @@ namespace PISVezba.Forms
             lblUkupno.Text = "Ukupno: " + (noci * cena).ToString("N2") + " (" + noci + " noći)";
         }
 
-        
+        // ---------- Dodavanje, izmena, brisanje ----------
 
         private void btnDodaj_Click(object sender, EventArgs e)
         {
