@@ -77,6 +77,7 @@ namespace PISVezba.Forms
 
         public event EventHandler<StavkaRezervacije> RezervacijaIzabrana;
         public event EventHandler<TerminZaRezervacijuEventArgs> TerminIzabran;
+        public bool PrikaziDetaljeRezervacija { get; set; } = true;
 
         public KalendarSoba()
         {

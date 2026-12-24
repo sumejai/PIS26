@@ -9,7 +9,7 @@ namespace PISVezba.Forms
     public partial class FrmMain : Form
     {
         private bool _odjava = false;
-        private List<Control> _pocetneKontrole;
+        private readonly Dictionary<string, Button> _dugmadMenija = new Dictionary<string, Button>();
 
         private class StavkaMenija
         {
@@ -21,12 +21,11 @@ namespace PISVezba.Forms
         public FrmMain()
         {
             InitializeComponent();
+            WindowState = FormWindowState.Maximized;
         }
 
         private void FrmMain_Load(object sender, EventArgs e)
         {
-            _pocetneKontrole = pnlSadrzaj.Controls.Cast<Control>().ToList();
-
             string rolaPrikaz = string.IsNullOrWhiteSpace(Sesija.Rola) ? "nepoznato" : Sesija.Rola;
             lblKorisnik.Text = "Prijavljeni korisnik: " + Sesija.KorisnickoIme + " (" + rolaPrikaz + ")";
             lblDobrodosli.Text = "Dobrodošli, " + Sesija.KorisnickoIme;
@@ -36,6 +35,8 @@ namespace PISVezba.Forms
 
         private void IzgradiMeni()
         {
+            _dugmadMenija.Clear();
+
             List<Control> staraDugmad = pnlMeni.Controls
                 .Cast<Control>()
                 .Where(c => c is Button b && b != btnOdjava && b.Name.StartsWith("btnMeni"))
@@ -49,12 +50,13 @@ namespace PISVezba.Forms
 
             List<StavkaMenija> stavke = new List<StavkaMenija>
             {
-                new StavkaMenija { Naziv = "Početna",           Otvori = PrikaziPocetnu },
-                new StavkaMenija { Naziv = "Rezervacije",       Otvori = () => OtvoriFormu(new FrmRezervacije()) },
-                new StavkaMenija { Naziv = "Kalendar",          Otvori = () => OtvoriFormu(new FrmKalendar()) },
-                new StavkaMenija { Naziv = "Gosti",             Otvori = () => OtvoriFormu(new FrmGosti()) },
-                new StavkaMenija { Naziv = "Sobe i cene",       SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmSobe()) },
-                new StavkaMenija { Naziv = "Nalozi zaposlenih", SamoAdmin = true, Otvori = () => OtvoriFormu(new FrmKorisnici()) },
+                new StavkaMenija { Naziv = "Početna",           SamoAdmin = false, Otvori = PrikaziPocetnu },
+                // Rezervacije su sklonjene — zakazivanje i upravljanje idu preko kalendara
+                new StavkaMenija { Naziv = "Kalendar",          SamoAdmin = false, Otvori = OtvoriKalendar },
+                new StavkaMenija { Naziv = "Gosti",             SamoAdmin = true,  Otvori = () => OtvoriFormu(new FrmGosti()) },
+                new StavkaMenija { Naziv = "Sobe i cene",       SamoAdmin = true,  Otvori = () => OtvoriFormu(new FrmSobe()) },
+                new StavkaMenija { Naziv = "Nalozi zaposlenih", SamoAdmin = true,  Otvori = () => OtvoriFormu(new FrmKorisnici()) },
+                new StavkaMenija { Naziv = "Izveštaji",         SamoAdmin = true,  Otvori = () => OtvoriFormu(new FrmIzvestaji()) },
             };
 
             int top = 90;
@@ -90,6 +92,7 @@ namespace PISVezba.Forms
                 };
 
                 pnlMeni.Controls.Add(b);
+                _dugmadMenija[stavka.Naziv] = b;
                 top += 44;
 
                 if (prvo == null)
@@ -139,16 +142,18 @@ namespace PISVezba.Forms
 
         private void PrikaziPocetnu()
         {
-            OcistiSadrzaj();
+            if (_dugmadMenija.TryGetValue("Početna", out Button btn))
+                Aktiviraj(btn, "Početna");
 
-            if (_pocetneKontrole != null)
-            {
-                foreach (Control c in _pocetneKontrole)
-                {
-                    if (!pnlSadrzaj.Controls.Contains(c))
-                        pnlSadrzaj.Controls.Add(c);
-                }
-            }
+            OtvoriFormu(new FrmPocetna(OtvoriKalendar));
+        }
+
+        private void OtvoriKalendar()
+        {
+            if (_dugmadMenija.TryGetValue("Kalendar", out Button btn))
+                Aktiviraj(btn, "Kalendar");
+
+            OtvoriFormu(new FrmKalendar());
         }
 
         private void btnOdjava_Click(object sender, EventArgs e)
