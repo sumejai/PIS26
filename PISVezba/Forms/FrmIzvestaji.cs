@@ -18,13 +18,151 @@ namespace PISVezba.Forms
         private int _stampaniRed = 0;
         private float[] _sirineKolona;
 
+        private ComboBox _cmbSoba;
+        private DataGridView _dgvDetaljiSobe;
+        private Panel _pnlDonjaTabela;
+
         public FrmIzvestaji()
         {
             InitializeComponent();
+            DodajSobaFilterIDruguTabelu();
+            StilizujTabele();
 
             _printDoc = new PrintDocument();
             _printDoc.DefaultPageSettings.Landscape = true;
             _printDoc.PrintPage += PrintDoc_PrintPage;
+        }
+
+        private void DodajSobaFilterIDruguTabelu()
+        {
+            Control roditeljFiltera = cmbTipIzvestaja?.Parent;
+            if (roditeljFiltera != null)
+            {
+                // Povećaj visinu panela sa filterima da "Soba:" ne ulazi u tabelu
+                int dodatnaVisina = 36;
+                roditeljFiltera.Height += dodatnaVisina;
+
+                // Pronađi labelu "Izveštaj:" da poravnamo "Soba:" tačno ispod nje
+                int levoLabela = 12;
+                foreach (Control c in roditeljFiltera.Controls)
+                {
+                    if (c is Label l && l.Text.Contains("Izveštaj"))
+                    {
+                        levoLabela = l.Left;
+                        break;
+                    }
+                }
+
+                int noviRedY = cmbTipIzvestaja.Bottom + 10;
+
+                var lblSoba = new Label
+                {
+                    Text = "Soba:",
+                    AutoSize = true,
+                    Location = new Point(levoLabela, noviRedY + 4),
+                    ForeColor = Color.MidnightBlue,
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
+                };
+
+                _cmbSoba = new ComboBox
+                {
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    Font = new Font("Segoe UI", 9.5F),
+                    Size = new Size(cmbTipIzvestaja.Width, cmbTipIzvestaja.Height),
+                    Location = new Point(cmbTipIzvestaja.Left, noviRedY)
+                };
+                _cmbSoba.SelectedIndexChanged += (s, e) =>
+                {
+                    if (_spremno)
+                        UcitajDetaljeIzabraneSobe();
+                };
+
+                roditeljFiltera.Controls.Add(lblSoba);
+                roditeljFiltera.Controls.Add(_cmbSoba);
+            }
+
+            Control kontejnerTabele = dgvIzvestaj?.Parent ?? (Control)this;
+
+            _pnlDonjaTabela = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 140,
+                Padding = new Padding(0, 8, 0, 0),
+                BackColor = Color.White,
+                Visible = false
+            };
+
+            var lblNaslov = new Label
+            {
+                Text = "  Podaci i posećenost izabrane sobe",
+                Dock = DockStyle.Top,
+                Height = 28,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+                ForeColor = Color.MidnightBlue,
+                BackColor = Color.FromArgb(238, 244, 252)
+            };
+
+            _dgvDetaljiSobe = new DataGridView
+            {
+                Dock = DockStyle.Fill,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                RowHeadersVisible = false,
+                BackgroundColor = Color.White,
+                BorderStyle = BorderStyle.None
+            };
+
+            _pnlDonjaTabela.Controls.Add(_dgvDetaljiSobe);
+            _pnlDonjaTabela.Controls.Add(lblNaslov);
+
+            kontejnerTabele.Controls.Add(_pnlDonjaTabela);
+            _pnlDonjaTabela.SendToBack();
+            if (dgvIzvestaj != null)
+                dgvIzvestaj.BringToFront();
+        }
+
+        private void StilizujTabele()
+        {
+            if (dgvIzvestaj != null)
+                StilizujJednuTabelu(dgvIzvestaj);
+
+            if (_dgvDetaljiSobe != null)
+                StilizujJednuTabelu(_dgvDetaljiSobe);
+        }
+
+        private void StilizujJednuTabelu(DataGridView dgv)
+        {
+            dgv.EnableHeadersVisualStyles = false;
+            dgv.BorderStyle = BorderStyle.None;
+            dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dgv.BackgroundColor = Color.White;
+            dgv.GridColor = Color.FromArgb(226, 232, 240);
+            dgv.RowHeadersVisible = false;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.MultiSelect = false;
+
+            dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgv.ColumnHeadersHeight = 36;
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.MidnightBlue;
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.MidnightBlue;
+            dgv.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+            dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
+
+            dgv.RowTemplate.Height = 32;
+            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            dgv.DefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
+            dgv.DefaultCellStyle.BackColor = Color.White;
+            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dgv.DefaultCellStyle.SelectionForeColor = Color.MidnightBlue;
+            dgv.DefaultCellStyle.Padding = new Padding(8, 2, 8, 2);
+
+            dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(245, 248, 253);
         }
 
         private void FrmIzvestaji_Load(object sender, EventArgs e)
@@ -34,8 +172,53 @@ namespace PISVezba.Forms
             dtpDo.Value = prviDanMeseca.AddMonths(1).AddDays(-1);
             cmbTipIzvestaja.SelectedIndex = 0;
 
+            UcitajSobeFilter();
+
             _spremno = true;
             UcitajIzvestaj();
+            UcitajDetaljeIzabraneSobe();
+        }
+
+        private void UcitajSobeFilter()
+        {
+            if (_cmbSoba == null) return;
+
+            try
+            {
+                using (MySqlConnection conn = Konekcija.GetConnection())
+                using (var da = new MySqlDataAdapter(
+                    "SELECT CAST(soba_id AS SIGNED) AS soba_id, " +
+                    "CONCAT(broj_sobe, ' - ', tip_sobe) AS naziv " +
+                    "FROM soba ORDER BY broj_sobe", conn))
+                {
+                    var dt = new DataTable();
+                    da.Fill(dt);
+
+                    DataRow sve = dt.NewRow();
+                    sve["soba_id"] = -1;
+                    sve["naziv"] = "Sve sobe";
+                    dt.Rows.InsertAt(sve, 0);
+
+                    _cmbSoba.DisplayMember = "naziv";
+                    _cmbSoba.ValueMember = "soba_id";
+                    _cmbSoba.DataSource = dt;
+                    _cmbSoba.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greška pri učitavanju lista soba:\n" + ex.Message,
+                    "Greška baze", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private int? DohvatiIzabranuSobuId()
+        {
+            if (_cmbSoba == null || _cmbSoba.SelectedValue == null)
+                return null;
+
+            int id = Convert.ToInt32(_cmbSoba.SelectedValue);
+            return id > 0 ? (int?)id : null;
         }
 
         private void cmbTipIzvestaja_SelectedIndexChanged(object sender, EventArgs e)
@@ -47,6 +230,7 @@ namespace PISVezba.Forms
         private void btnPrikazi_Click(object sender, EventArgs e)
         {
             UcitajIzvestaj();
+            UcitajDetaljeIzabraneSobe();
         }
 
         private void UcitajIzvestaj()
@@ -67,10 +251,9 @@ namespace PISVezba.Forms
 
             switch (tip)
             {
-                case 0: // Pregled rezervacija za period
+                case 0: // Pregled rezervacija za period (bez ID-ja)
                     sql = @"
-                        SELECT r.rezervacija_id AS 'ID',
-                               CONCAT(g.ime, ' ', g.prezime) AS 'Gost',
+                        SELECT CONCAT(g.ime, ' ', g.prezime) AS 'Gost',
                                s.broj_sobe AS 'Soba',
                                s.tip_sobe AS 'Tip sobe',
                                r.datum_od AS 'Datum od',
@@ -165,6 +348,70 @@ namespace PISVezba.Forms
             catch (Exception ex)
             {
                 MessageBox.Show("Greška pri učitavanju izveštaja:\n" + ex.Message,
+                    "Greška baze", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void UcitajDetaljeIzabraneSobe()
+        {
+            int? sobaId = DohvatiIzabranuSobuId();
+            if (!sobaId.HasValue)
+            {
+                if (_pnlDonjaTabela != null)
+                    _pnlDonjaTabela.Visible = false;
+                if (_dgvDetaljiSobe != null)
+                    _dgvDetaljiSobe.DataSource = null;
+                return;
+            }
+
+            DateTime odDatum = dtpOd.Value.Date;
+            DateTime doDatum = dtpDo.Value.Date;
+
+            const string sql = @"
+                SELECT s.broj_sobe AS 'Soba',
+                       s.tip_sobe AS 'Tip sobe',
+                       s.cena_po_noci AS 'Cena po noći',
+                       COUNT(r.rezervacija_id) AS 'Broj poseta',
+                       COALESCE(SUM(DATEDIFF(r.datum_do, r.datum_od)), 0) AS 'Ukupno noćenja',
+                       COALESCE(SUM(DATEDIFF(r.datum_do, r.datum_od) * s.cena_po_noci), 0) AS 'Prihod',
+                       MAX(r.datum_do) AS 'Poslednji odlazak'
+                FROM soba s
+                LEFT JOIN rezervacija r
+                  ON r.soba_id = s.soba_id
+                 AND LOWER(r.status_rezervacije) <> 'otkazana'
+                 AND r.datum_od <= @doDatum
+                 AND r.datum_do >= @odDatum
+                WHERE s.soba_id = @sobaId
+                GROUP BY s.soba_id, s.broj_sobe, s.tip_sobe, s.cena_po_noci";
+
+            try
+            {
+                DataTable dt = new DataTable();
+                using (MySqlConnection conn = Konekcija.GetConnection())
+                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@sobaId", sobaId.Value);
+                    cmd.Parameters.AddWithValue("@odDatum", odDatum);
+                    cmd.Parameters.AddWithValue("@doDatum", doDatum);
+
+                    using (MySqlDataAdapter da = new MySqlDataAdapter(cmd))
+                        da.Fill(dt);
+                }
+
+                _dgvDetaljiSobe.DataSource = dt;
+                if (_dgvDetaljiSobe.Columns.Contains("Cena po noći"))
+                    _dgvDetaljiSobe.Columns["Cena po noći"].DefaultCellStyle.Format = "N2";
+                if (_dgvDetaljiSobe.Columns.Contains("Prihod"))
+                    _dgvDetaljiSobe.Columns["Prihod"].DefaultCellStyle.Format = "N2";
+                if (_dgvDetaljiSobe.Columns.Contains("Poslednji odlazak"))
+                    _dgvDetaljiSobe.Columns["Poslednji odlazak"].DefaultCellStyle.Format = "dd.MM.yyyy";
+
+                _pnlDonjaTabela.Visible = true;
+                _pnlDonjaTabela.BringToFront();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greška pri učitavanju podataka sobe:\n" + ex.Message,
                     "Greška baze", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

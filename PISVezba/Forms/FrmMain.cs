@@ -22,6 +22,7 @@ namespace PISVezba.Forms
         {
             InitializeComponent();
             WindowState = FormWindowState.Maximized;
+            this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         }
 
         private void FrmMain_Load(object sender, EventArgs e)

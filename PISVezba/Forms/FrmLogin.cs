@@ -12,12 +12,52 @@ namespace PISVezba
         {
             InitializeComponent();
             linkLabelRegister.Visible = false;
-            
+            this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+
+            //FormBorderStyle = FormBorderStyle.None;
+            //Bounds = Screen.FromControl(this).Bounds;
+
+            //Load += Form1_Load;
+            //Resize += FrmLogin_Resize;
         }
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            LayoutPolja();
             txtUsername.Focus();
+        }
+
+        private void FrmLogin_Resize(object sender, EventArgs e)
+        {
+            LayoutPolja();
+        }
+
+        private void LayoutPolja()
+        {
+            if (pnlLoginKartica == null) return;
+
+            pnlLoginKartica.BorderStyle = BorderStyle.None;
+            pnlLoginKartica.Dock = DockStyle.Fill;
+
+            int sirinaPolja = Math.Min(380, Math.Max(260, pnlLoginKartica.ClientSize.Width - 80));
+            int x = (pnlLoginKartica.ClientSize.Width - sirinaPolja) / 2;
+
+            int visinaBloka = 270;
+            int topZaglavlja = pnlZaglavlje != null ? pnlZaglavlje.Height : 0;
+            int yStart = topZaglavlja + Math.Max(24, (pnlLoginKartica.ClientSize.Height - topZaglavlja - visinaBloka) / 2);
+
+            lblKorisnickoIme.SetBounds(x, yStart, sirinaPolja, 24);
+            txtUsername.SetBounds(x, yStart + 28, sirinaPolja, 34);
+
+            lblLozinka.SetBounds(x, yStart + 76, sirinaPolja, 24);
+            txtPassword.SetBounds(x, yStart + 104, sirinaPolja, 34);
+
+            int razmak = 12;
+            int dugmeW = (sirinaPolja - razmak) / 2;
+            btnLogin.SetBounds(x, yStart + 158, dugmeW, 44);
+            btnCancel.SetBounds(x + dugmeW + razmak, yStart + 158, dugmeW, 44);
+
+            linkLabelRegister.SetBounds(x, yStart + 216, sirinaPolja, 26);
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -69,9 +109,12 @@ namespace PISVezba
                             FrmMain frmMain = new FrmMain();
                             frmMain.FormClosed += (s, args) =>
                             {
-                                Sesija.Ocisti(); // ako imaš metodu za reset sesije
+                                Sesija.Ocisti();
                                 txtUsername.Clear();
+                                this.FormBorderStyle = FormBorderStyle.None;
+                                this.Bounds = Screen.FromControl(this).Bounds;
                                 this.Show();
+                                LayoutPolja();
                                 txtUsername.Focus();
                             };
 

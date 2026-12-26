@@ -69,7 +69,6 @@ namespace PISVezba.Forms
         private readonly ToolTip _tip = new ToolTip();
         private StavkaRezervacije _poslednjaTraka = null;
 
-        // Stanje za prevlačenje (drag-select)
         private bool _prevlacenje = false;
         private int _dragRed = -1;
         private int _dragDanOd = -1;
@@ -93,10 +92,17 @@ namespace PISVezba.Forms
 
         public void Postavi(List<StavkaSobe> sobe, List<StavkaRezervacije> rezervacije, DateTime mesec)
         {
+            DateTime start = new DateTime(mesec.Year, mesec.Month, 1);
+            int brojDana = DateTime.DaysInMonth(start.Year, start.Month);
+            Postavi(sobe, rezervacije, start, brojDana);
+        }
+
+        public void Postavi(List<StavkaSobe> sobe, List<StavkaRezervacije> rezervacije, DateTime pocetak, int brojDana)
+        {
             _sobe = sobe ?? new List<StavkaSobe>();
             _rez = rezervacije ?? new List<StavkaRezervacije>();
-            _pocetak = new DateTime(mesec.Year, mesec.Month, 1);
-            _dana = DateTime.DaysInMonth(_pocetak.Year, _pocetak.Month);
+            _pocetak = pocetak.Date;
+            _dana = Math.Max(1, brojDana);
 
             _redSobe.Clear();
             for (int i = 0; i < _sobe.Count; i++)
@@ -118,8 +124,6 @@ namespace PISVezba.Forms
             _dragDanOd = -1;
             _dragDanDo = -1;
         }
-
-        // ---------- Boje po statusu ----------
 
         private static string Normalizuj(string status)
         {
@@ -170,8 +174,6 @@ namespace PISVezba.Forms
             return Normalizuj(status) == "otkazana";
         }
 
-        // ---------- Mapiranje koordinata ----------
-
         private bool PokusajNadjiCeliju(Point tacka, out int redIndex, out int danIndex)
         {
             redIndex = -1;
@@ -207,7 +209,17 @@ namespace PISVezba.Forms
                 r.Do.Date > danOd);
         }
 
-        // ---------- Crtanje ----------
+        private string NaslovOpsega()
+        {
+            DateTime kraj = _pocetak.AddDays(_dana - 1);
+            if (_pocetak.Year == kraj.Year && _pocetak.Month == kraj.Month)
+                return $"{Meseci[_pocetak.Month - 1]} {_pocetak.Year}";
+
+            if (_pocetak.Year == kraj.Year)
+                return $"{Meseci[_pocetak.Month - 1]} / {Meseci[kraj.Month - 1]} {_pocetak.Year}";
+
+            return $"{Meseci[_pocetak.Month - 1]} {_pocetak.Year} / {Meseci[kraj.Month - 1]} {kraj.Year}";
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -238,7 +250,6 @@ namespace PISVezba.Forms
 
                 g.SetClip(new Rectangle(0, zaglavlje, Width, telo));
 
-                // Vikend i današnji dan
                 for (int d = 0; d < _dana; d++)
                 {
                     DateTime datum = _pocetak.AddDays(d);
@@ -253,8 +264,8 @@ namespace PISVezba.Forms
                         g.FillRectangle(cetka, x, zaglavlje, w, telo);
                 }
 
-                // Mreža
                 using (Pen linija = new Pen(Color.Gainsboro))
+                using (Pen granicaMeseca = new Pen(Color.SteelBlue, 1.5f))
                 {
                     for (int i = 0; i <= _sobe.Count; i++)
                     {
@@ -264,11 +275,11 @@ namespace PISVezba.Forms
                     for (int d = 0; d <= _dana; d++)
                     {
                         int x = levo + (int)Math.Round(d * dw);
-                        g.DrawLine(linija, x, zaglavlje, x, zaglavlje + telo);
+                        bool noviMesec = d > 0 && _pocetak.AddDays(d).Day == 1;
+                        g.DrawLine(noviMesec ? granicaMeseca : linija, x, zaglavlje, x, zaglavlje + telo);
                     }
                 }
 
-                // Selektovani opseg pri prevlačenju
                 if (_prevlacenje && _dragRed >= 0 && _dragRed < _sobe.Count)
                 {
                     int minD = Math.Max(0, Math.Min(_dragDanOd, _dragDanDo));
@@ -284,7 +295,6 @@ namespace PISVezba.Forms
                         g.DrawRectangle(ivica, sel);
                 }
 
-                // Leve kolone
                 using (Font podebljan = new Font(Font, FontStyle.Bold))
                 using (SolidBrush siva = new SolidBrush(Color.DimGray))
                 using (SolidBrush alternativa = new SolidBrush(Color.WhiteSmoke))
@@ -309,7 +319,6 @@ namespace PISVezba.Forms
                     g.DrawLine(razdvajanje, levo, zaglavlje, levo, zaglavlje + telo);
                 }
 
-                // Trake rezervacija
                 for (int prolaz = 0; prolaz < 2; prolaz++)
                 {
                     foreach (StavkaRezervacije r in _rez)
@@ -338,7 +347,6 @@ namespace PISVezba.Forms
 
                 g.ResetClip();
 
-                // Zaglavlje
                 using (SolidBrush plava = new SolidBrush(Color.MidnightBlue))
                     g.FillRectangle(plava, 0, 0, Width, zaglavlje);
 
@@ -349,8 +357,7 @@ namespace PISVezba.Forms
                 using (SolidBrush danasPozadina = new SolidBrush(Color.Goldenrod))
                 using (Pen belaLinija = new Pen(Color.FromArgb(70, 255, 255, 255)))
                 {
-                    string naslov = Meseci[_pocetak.Month - 1] + " " + _pocetak.Year;
-                    g.DrawString(naslov, naslovFont, Brushes.White,
+                    g.DrawString(NaslovOpsega(), naslovFont, Brushes.White,
                         new RectangleF(levo, 0, Width - levo, VisinaMesec), centar);
                     g.DrawString("Soba", kolonaFont, Brushes.White,
                         new RectangleF(0, 0, SirinaBroj, zaglavlje), centar);
@@ -379,7 +386,6 @@ namespace PISVezba.Forms
                     g.DrawLine(belaLinija, levo, VisinaMesec, Width, VisinaMesec);
                 }
 
-                // Legenda
                 int ly = Height - VisinaLegende;
                 using (SolidBrush pozadinaLegende = new SolidBrush(Color.WhiteSmoke))
                     g.FillRectangle(pozadinaLegende, 0, ly, Width, VisinaLegende);
@@ -449,8 +455,6 @@ namespace PISVezba.Forms
             p.CloseFigure();
             return p;
         }
-
-        // ---------- Miš ----------
 
         private StavkaRezervacije TrakaNaTacki(Point tacka)
         {

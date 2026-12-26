@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.pnlLoginKartica = new System.Windows.Forms.Panel();
             this.btnLogin = new System.Windows.Forms.Button();
             this.txtUsername = new System.Windows.Forms.TextBox();
             this.lblKorisnickoIme = new System.Windows.Forms.Label();
@@ -38,8 +39,26 @@
             this.pnlZaglavlje = new System.Windows.Forms.Panel();
             this.lblNaslov = new System.Windows.Forms.Label();
             this.lblPodnaslov = new System.Windows.Forms.Label();
+            this.pnlLoginKartica.SuspendLayout();
             this.pnlZaglavlje.SuspendLayout();
             this.SuspendLayout();
+            // 
+            // pnlLoginKartica
+            // 
+            this.pnlLoginKartica.BackColor = System.Drawing.Color.White;
+            this.pnlLoginKartica.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlLoginKartica.Controls.Add(this.pnlZaglavlje);
+            this.pnlLoginKartica.Controls.Add(this.linkLabelRegister);
+            this.pnlLoginKartica.Controls.Add(this.btnCancel);
+            this.pnlLoginKartica.Controls.Add(this.txtPassword);
+            this.pnlLoginKartica.Controls.Add(this.lblLozinka);
+            this.pnlLoginKartica.Controls.Add(this.lblKorisnickoIme);
+            this.pnlLoginKartica.Controls.Add(this.txtUsername);
+            this.pnlLoginKartica.Controls.Add(this.btnLogin);
+            this.pnlLoginKartica.Location = new System.Drawing.Point(0, 0);
+            this.pnlLoginKartica.Name = "pnlLoginKartica";
+            this.pnlLoginKartica.Size = new System.Drawing.Size(402, 418);
+            this.pnlLoginKartica.TabIndex = 0;
             // 
             // btnLogin
             // 
@@ -146,31 +165,31 @@
             this.pnlZaglavlje.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlZaglavlje.Location = new System.Drawing.Point(0, 0);
             this.pnlZaglavlje.Name = "pnlZaglavlje";
-            this.pnlZaglavlje.Size = new System.Drawing.Size(384, 118);
+            this.pnlZaglavlje.Size = new System.Drawing.Size(400, 118);
             this.pnlZaglavlje.TabIndex = 7;
             // 
             // lblNaslov
             // 
-            this.lblNaslov.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblNaslov.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.lblNaslov.Font = new System.Drawing.Font("Segoe UI Semibold", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNaslov.ForeColor = System.Drawing.Color.White;
             this.lblNaslov.Location = new System.Drawing.Point(0, 25);
             this.lblNaslov.Name = "lblNaslov";
-            this.lblNaslov.Size = new System.Drawing.Size(325, 47);
+            this.lblNaslov.Size = new System.Drawing.Size(400, 47);
             this.lblNaslov.TabIndex = 0;
             this.lblNaslov.Text = "Hotelski smeštaj";
             this.lblNaslov.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblPodnaslov
             // 
-            this.lblPodnaslov.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblPodnaslov.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.lblPodnaslov.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPodnaslov.ForeColor = System.Drawing.Color.Goldenrod;
             this.lblPodnaslov.Location = new System.Drawing.Point(0, 70);
             this.lblPodnaslov.Name = "lblPodnaslov";
-            this.lblPodnaslov.Size = new System.Drawing.Size(325, 25);
+            this.lblPodnaslov.Size = new System.Drawing.Size(400, 25);
             this.lblPodnaslov.TabIndex = 1;
             this.lblPodnaslov.Text = "Prijava u sistem";
             this.lblPodnaslov.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -182,24 +201,21 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.WhiteSmoke;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(384, 394);
-            this.Controls.Add(this.pnlZaglavlje);
-            this.Controls.Add(this.linkLabelRegister);
-            this.Controls.Add(this.btnCancel);
-            this.Controls.Add(this.txtPassword);
-            this.Controls.Add(this.lblLozinka);
-            this.Controls.Add(this.lblKorisnickoIme);
-            this.Controls.Add(this.txtUsername);
-            this.Controls.Add(this.btnLogin);
+            this.ClientSize = new System.Drawing.Size(1024, 680);
+            this.Controls.Add(this.pnlLoginKartica);
             this.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable;
             this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
+            this.MaximizeBox = true;
+            this.MinimizeBox = true;
             this.Name = "FrmLogin";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Login";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.Form1_Load);
+            this.Resize += new System.EventHandler(this.FrmLogin_Resize);
+            this.pnlLoginKartica.ResumeLayout(false);
+            this.pnlLoginKartica.PerformLayout();
             this.pnlZaglavlje.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -208,6 +224,7 @@
 
         #endregion
 
+        private System.Windows.Forms.Panel pnlLoginKartica;
         private System.Windows.Forms.Button btnLogin;
         private System.Windows.Forms.TextBox txtUsername;
         private System.Windows.Forms.Label lblKorisnickoIme;
@@ -220,4 +237,3 @@
         private System.Windows.Forms.Label lblNaslov;
     }
 }
-
